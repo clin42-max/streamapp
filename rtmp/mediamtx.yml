@@ -1,0 +1,94 @@
+# StreamStudio AI - MediaMTX RTMP Server Configuration
+# https://github.com/bluenviron/mediamtx
+
+###############################################
+# General
+
+rtmp: yes
+rtmpAddress: :1935
+rtmps: yes
+rtmpsAddress: :1936
+
+srt: yes
+srtAddress: :6000
+
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsAlwaysRemux: yes
+hlsPlaylistType: event
+hlsSegmentDuration: 1s
+hlsSegmentCount: 5
+hlsEncryption: no
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcICEServers2:
+  - url: stun:stun.l.google.com:19302
+
+###############################################
+# Authentication
+
+# No authentication for ingest (handled by StreamStudio API)
+rtmpNoAuth: yes
+
+###############################################
+# Recording
+
+record: yes
+recordPath: /recordings
+recordFormat: fmp4
+recordSegmentDuration: 10m
+recordDeleteAfterDelete: no
+
+###############################################
+# Transcoding
+
+# Transcoding profiles for adaptive bitrate
+paths:
+  # Default path for live streams
+  "live/{id}":
+    # Source
+    source: publisher
+    # Transcoding
+    ffmpegVideoFilters: scale=1920:1080
+    ffmpegVideoBitrate: 6000k
+    ffmpegAudioBitrate: 160k
+    # Allow RTMP output
+    rtsp: yes
+    rtmp: yes
+    hls: yes
+    webrtc: yes
+
+  # Low quality fallback (360p)
+  "live/{id}/360p":
+    source: publisher
+    ffmpegVideoFilters: scale=640:360
+    ffmpegVideoBitrate: 1000k
+    ffmpegAudioBitrate: 96k
+
+  # Medium quality (720p)
+  "live/{id}/720p":
+    source: publisher
+    ffmpegVideoFilters: scale=1280:720
+    ffmpegVideoBitrate: 3000k
+    ffmpegAudioBitrate: 128k
+
+  # High quality (1080p)
+  "live/{id}/1080p":
+    source: publisher
+    ffmpegVideoFilters: scale=1920:1080
+    ffmpegVideoBitrate: 6000k
+    ffmpegAudioBitrate: 160k
+
+  # Recording path
+  "recordings/{id}":
+    source: publisher
+    record: yes
+    recordPath: /recordings/{id}
+
+###############################################
+# Logging
+
+logLevel: info
+logDestinations: [stdout]
